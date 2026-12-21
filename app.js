@@ -46,17 +46,40 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Offline-safe contact form handler (replace with Wix Forms API endpoint after migration)
-  const contactForm = document.getElementById("contact-form");
-  const formStatus = document.getElementById("form-status");
+  // Offline-safe contact form handler
+const form = document.getElementById('form');
+const submitBtn = form.querySelector('button[type="submit"]');
 
-  if (contactForm && formStatus) {
-    contactForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const data = new FormData(contactForm);
-      const name = data.get("name");
-      formStatus.textContent = `Thank you, ${name}. Your message has been recorded—connect this form to your Wix Forms endpoint before final cutover.`;
-      contactForm.reset();
-    });
-  }
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    formData.append("access_key", "b4444858-129d-49cd-9b5c-0b5786f93616");
+
+    const originalText = submitBtn.textContent;
+
+    submitBtn.textContent = "Sending...";
+    submitBtn.disabled = true;
+
+    try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            alert("Success! Your message has been sent.");
+            form.reset();
+        } else {
+            alert("Error: " + data.message);
+        }
+
+    } catch (error) {
+        alert("Something went wrong. Please try again.");
+    } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
 });
