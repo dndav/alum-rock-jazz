@@ -76,3 +76,4 @@ if (contactForm && formStatus) {
     }
   });
 }
+});
