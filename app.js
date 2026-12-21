@@ -47,39 +47,32 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Offline-safe contact form handler
-const form = document.getElementById('form');
-const submitBtn = form.querySelector('button[type="submit"]');
+const contactForm = document.getElementById('contact-form');
+const formStatus = document.getElementById('form-status');
 
-form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+if (contactForm && formStatus) {
+  contactForm.addEventListener('submit', async (event) => {
+    event.preventDefault(); // Stops the browser from leaving the page
 
-    const formData = new FormData(form);
-    formData.append("access_key", "b4444858-129d-49cd-9b5c-0b5786f93616");
-
-    const originalText = submitBtn.textContent;
-
-    submitBtn.textContent = "Sending...";
-    submitBtn.disabled = true;
+    formStatus.textContent = 'Sending...';
+    const formData = new FormData(contactForm);
 
     try {
-        const response = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            body: formData
-        });
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+        headers: { Accept: 'application/json' }
+      });
+      const result = await response.json();
 
-        const data = await response.json();
-
-        if (response.ok) {
-            alert("Success! Your message has been sent.");
-            form.reset();
-        } else {
-            alert("Error: " + data.message);
-        }
-
+      if (result.success) {
+        formStatus.textContent = 'Thank you! Your message has been sent.';
+        contactForm.reset();
+      } else {
+        formStatus.textContent = result.message || 'Something went wrong. Please try again.';
+      }
     } catch (error) {
-        alert("Something went wrong. Please try again.");
-    } finally {
-        submitBtn.textContent = originalText;
-        submitBtn.disabled = false;
+      formStatus.textContent = 'Network error. Please check your connection and try again.';
     }
-});
+  });
+}
