@@ -52,8 +52,9 @@ const formStatus = document.getElementById('form-status');
 
 if (contactForm && formStatus) {
   contactForm.addEventListener('submit', async (event) => {
-    event.preventDefault(); // Stops the browser from leaving the page
+    event.preventDefault();
 
+    formStatus.className = 'form-status'; // Reset to neutral
     formStatus.textContent = 'Sending...';
     const formData = new FormData(contactForm);
 
@@ -66,14 +67,16 @@ if (contactForm && formStatus) {
       const result = await response.json();
 
       if (result.success) {
+        formStatus.className = 'form-status is-success';
         formStatus.textContent = 'Thank you! Your message has been sent.';
         contactForm.reset();
       } else {
+        formStatus.className = 'form-status is-error';
         formStatus.textContent = result.message || 'Something went wrong. Please try again.';
       }
     } catch (error) {
+      formStatus.className = 'form-status is-error';
       formStatus.textContent = 'Network error. Please check your connection and try again.';
     }
   });
 }
-});
